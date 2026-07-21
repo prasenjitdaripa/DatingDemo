@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Bytes 95 - Retro Dating App</title>
+    <style>
+        /* 90s Retro OS Theme */
+        :root {
+            --win-bg: #008080;
+            --win-gray: #c0c0c0;
+            --win-dark-gray: #808080;
+            --win-light: #ffffff;
+            --win-blue: #000080;
+            --pink-accent: #ff007f;
+            --yellow-accent: #ffff00;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--win-bg);
+            font-family: 'Comic Sans MS', 'Courier New', MS Sans Serif, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(#005a5a 15%, transparent 16%);
+            background-size: 8px 8px;
+        }
+
+        /* Windows 95 Window Frame */
+        .window {
+            width: 380px;
+            height: 620px;
+            background: var(--win-gray);
+            border: 3px solid;
+            border-color: var(--win-light) var(--win-dark-gray) var(--win-dark-gray) var(--win-light);
+            box-shadow: 4px 4px 15px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .title-bar {
+            background: linear-gradient(90deg, var(--win-blue), #1084d0);
+            padding: 4px 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-bar-buttons button {
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            font-weight: bold;
+            background: var(--win-gray);
+            border: 1px solid;
+            border-color: var(--win-light) var(--win-dark-gray) var(--win-dark-gray) var(--win-light);
+            cursor: pointer;
+            margin-left: 2px;
+        }
+
+        .app-body {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Screen 1: Welcome & Explore */
+        .screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 12px;
+            transition: transform 0.4s ease-in-out, opacity 0.3s;
+            background: var(--win-gray);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .welcome-header {
+            text-align: center;
+            border: 2px inset var(--win-light);
+            background: #000;
+            color: #00ff00;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .welcome-header h1 {
+            margin: 0;
+            font-size: 22px;
+            text-shadow: 0 0 5px #00ff00;
+            color: var(--pink-accent);
+        }
+
+        .marquee-box {
+            background: #ffffcc;
+            border: 2px inset var(--win-dark-gray);
+            padding: 4px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            color: #000;
+        }
+
+        /* Retro Form Selectors */
+        .pref-group {
+            background: var(--win-gray);
+            border: 2px groove var(--win-light);
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pref-group legend {
+            font-weight: bold;
+            font-size: 12px;
+            color: var(--win-blue);
+        }
+
+        .radio-option {
+            display: block;
+            margin: 8px 0;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Retro Buttons */
+        .btn-retro {
+            background: var(--win-gray);
+            border: 2px solid;
+            border-color: var(--win-light) var(--win-dark-gray) var(--win-dark-gray) var(--win-light);
+            padding: 8px 16px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 1px 1px 0px #000;
+        }
+
+        .btn-retro:active {
+            border-color: var(--win-dark-gray) var(--win-light) var(--win-light) var(--win-dark-gray);
+            transform: translate(1px, 1px);
+        }
+
+        .btn-explore {
+            background: #ff007f;
+            color: white;
+            font-size: 16px;
+            width: 100%;
+            margin-top: auto;
+            padding: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: blink-border 1s infinite alternate;
+        }
+
+        @keyframes blink-border {
+            0% { border-color: var(--yellow-accent); }
+            100% { border-color: #000; }
+        }
+
+        /* Screen 2: Swipe Stack */
+        .card-container {
+            flex: 1;
+            position: relative;
+            margin-bottom: 12px;
+            perspective: 1000px;
+        }
+
+        .profile-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border: 3px inset var(--win-gray);
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            transform-origin: 50% 100%;
+        }
+
+        /* Swipe Animation Classes */
+        .swipe-right {
+            animation: swipeRight 0.4s forwards ease-out;
+        }
+
+        .swipe-left {
+            animation: swipeLeft 0.4s forwards ease-out;
+        }
+
+        @keyframes swipeRight {
+            to {
+                transform: translateX(120%) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes swipeLeft {
+            to {
+                transform: translateX(-120%) rotate(-25deg);
+                opacity: 0;
+            }
+        }
+
+        .profile-img-frame {
+            height: 60%;
+            background: #000;
+            margin: 8px;
+            border: 2px inset var(--win-dark-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-img-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: contrast(110%) saturate(120%);
+        }
+
+        .badge-90s {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--yellow-accent);
+            color: #000;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border: 1px solid #000;
+            transform: rotate(5deg);
+        }
+
+        .profile-info {
+            padding: 8px 12px;
+            background: #fff8dc;
+            margin: 0 8px 8px 8px;
+            border: 1px solid var(--win-dark-gray);
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .profile-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            color: var(--win-blue);
+        }
+
+        .profile-info p {
+            margin: 3px 0;
+            font-size: 11px;
+            color: #333;
+        }
+
+        /* Swipe Controls */
+        .controls {
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0;
+            background: var(--win-gray);
+            border-top: 2px groove var(--win-light);
+        }
+
+        .btn-action {
+            width: 65px;
+            height: 60px;
+            font-size: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .btn-dislike {
+            color: #cc0000;
+            background: #ffe6e6;
+        }
+
+        .btn-like {
+            color: #008000;
+            background: #e6ffe6;
+        }
+
+        .btn-label {
+            font-size: 9px;
+            margin-top: 2px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            border-top: 2px inset var(--win-light);
+            background: var(--win-gray);
+            font-size: 11px;
+            padding: 2px 6px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Retro Stamp Overlay */
+        .stamp {
+            position: absolute;
+            top: 40px;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border: 3px solid;
+            border-radius: 8px;
+            text-transform: uppercase;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+
+        .stamp-like {
+            right: 20px;
+            color: #00cc00;
+            border-color: #00cc00;
+            transform: rotate(15deg);
+        }
+
+        .stamp-dislike {
+            left: 20px;
+            color: #ff0000;
+            border-color: #ff0000;
+            transform: rotate(-15deg);
+        }
+    </style>
+</head>
+<body>
+
+<div class="window">
+    <div class="title-bar">
+        <span>💾 LoveBytes_95.exe</span>
+        <div class="title-bar-buttons">
+            <button>_</button>
+            <button>□</button>
+            <button onclick="location.reload()">X</button>
+        </div>
+    </div>
+
+    <div class="app-body">
+        <!-- SCREEN 1: EXPLORE / PREFERENCES -->
+        <div id="screen-welcome" class="screen">
+            <div class="welcome-header">
+                <h1>LOVE BYTES '95</h1>
+                <small>Cyber-Matchmaking v1.0</small>
+            </div>
+
+            <div class="marquee-box">
+                <marquee scrollamount="3">Welcome to the World Wide Web's #1 Dating Service! Connect your dial-up modem and find love...</marquee>
+            </div>
+
+            <fieldset class="pref-group">
+                <legend>Target Preference</legend>
+                <label class="radio-option">
+                    <input type="radio" name="gender" value="female" checked> Seeking Women 🚺
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="gender" value="male"> Seeking Men 🚹
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="gender" value="all"> Seeking Everyone 🌐
+                </label>
+            </fieldset>
+
+            <div style="text-align: center; font-size: 11px; margin-bottom: 10px;">
+                <p>⚡ Dialing into server... 28.8k Baud</p>
+                <p> Profiles loaded into cache!</p>
+            </div>
+
+            <button class="btn-retro btn-explore" onclick="startExploring()">
+                🌐 EXPLORE MORE ▶
+            </button>
+        </div>
+
+        <!-- SCREEN 2: SWIPE PROFILES -->
+        <div id="screen-swipe" class="screen hidden">
+            <div class="card-container" id="card-container">
+                <!-- Profiles dynamically injected here -->
+            </div>
+
+            <div class="controls">
+                <button class="btn-retro btn-action btn-dislike" onclick="handleSwipe('left')">
+                    ✖
+                    <span class="btn-label">PASS</span>
+                </button>
+                <button class="btn-retro" style="font-size: 10px;" onclick="resetToHome()">
+                    ⚙️<br>PREFS
+                </button>
+                <button class="btn-retro btn-action btn-like" onclick="handleSwipe('right')">
+                    ♥
+                    <span class="btn-label">MATCH</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <span id="status-text">Ready</span>
+        <span>Dial-Up: Connected</span>
+    </div>
+</div>
+
+<script>
+    // Sample Retro Profiles Database
+    const database = [
+        // Women
+        { name: "CyberKate99", age: 23, gender: "female", bio: "Looking for someone to trade AOL floppy disks with. Must love Smashing Pumpkins.", hobby: "Rollerblading", city: "Seattle, WA", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+        { name: "NeonSarah", age: 25, gender: "female", bio: "Goth girl who loves VHS tapes and industrial synth music.", hobby: "Collecting Beanie Babies", city: "Chicago, IL", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" },
+        { name: "PixelPam", age: 21, gender: "female", bio: "Arcade champion. I can beat you at Street Fighter II no problem.", hobby: "SFC Gaming", city: "Austin, TX", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80" },
+        
+        // Men
+        { name: "GrungeDave", age: 26, gender: "male", bio: "In a garage band. Flannel enthusiast. Let's record a mixtape.", hobby: "Guitar & Thrift Shopping", city: "Portland, OR", img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" },
+        { name: "HackerMike", age: 24, gender: "male", bio: "Building my own HTML homepage. Big fan of Matrix and Cyberspace.", hobby: "C++ Programming", city: "San Jose, CA", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" },
+        { name: "RetroAlex", age: 27, gender: "male", bio: "Looking for a partner for BMX rides and Saturday morning cartoons.", hobby: "Arcades & Skateboarding", city: "Denver, CO", img: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80" }
+    ];
+
+    let currentProfiles = [];
+    let currentIndex = 0;
+
+    function startExploring() {
+        const selectedGender = document.querySelector('input[name="gender"]:checked').value;
+        
+        // Filter database based on choice
+        if (selectedGender === 'all') {
+            currentProfiles = [...database];
+        } else {
+            currentProfiles = database.filter(p => p.gender === selectedGender);
+        }
+
+        // Shuffle list for variety
+        currentProfiles.sort(() => Math.random() - 0.5);
+
+        currentIndex = 0;
+        
+        // Switch screens
+        document.getElementById('screen-welcome').classList.add('hidden');
+        document.getElementById('screen-swipe').classList.remove('hidden');
+        
+        document.getElementById('status-text').innerText = "Browsing Profiles...";
+        renderCards();
+    }
+
+    function renderCards() {
+        const container = document.getElementById('card-container');
+        container.innerHTML = '';
+
+        if (currentIndex >= currentProfiles.length) {
+            container.innerHTML = `
+                <div class="profile-card" style="justify-content: center; align-items: center; text-align: center; padding: 20px;">
+                    <h3>💾 END OF LIST</h3>
+                    <p style="font-size: 12px;">No more profiles found in your local cache area network!</p>
+                    <button class="btn-retro" onclick="resetToHome()" style="margin-top: 15px;">Change Filter</button>
+                </div>
+            `;
+            return;
+        }
+
+        // Render current and next profile for stacking effect
+        for (let i = Math.min(currentIndex + 1, currentProfiles.length - 1); i >= currentIndex; i--) {
+            const profile = currentProfiles[i];
+            const card = document.createElement('div');
+            card.className = 'profile-card';
+            card.id = `card-${i}`;
+
+            // Scale down background card
+            if (i > currentIndex) {
+                card.style.transform = 'scale(0.95) translateY(10px)';
+                card.style.opacity = '0.7';
+            }
+
+            card.innerHTML = `
+                <div class="stamp stamp-like">MATCH</div>
+                <div class="stamp stamp-dislike">PASS</div>
+                <div class="profile-img-frame">
+                    <img src="${profile.img}" alt="${profile.name}">
+                    <span class="badge-90s">90s Match</span>
+                </div>
+                <div class="profile-info">
+                    <h2>${profile.name}, ${profile.age}</h2>
+                    <p><strong>📍 City:</strong> ${profile.city}</p>
+                    <p><strong>🎮 Hobby:</strong> ${profile.hobby}</p>
+                    <p><strong>💬 Bio:</strong> "${profile.bio}"</p>
+                </div>
+            `;
+
+            container.appendChild(card);
+        }
+    }
+
+    function handleSwipe(direction) {
+        if (currentIndex >= currentProfiles.length) return;
+
+        const currentCard = document.getElementById(`card-${currentIndex}`);
+        if (!currentCard) return;
+
+        const stampClass = direction === 'right' ? '.stamp-like' : '.stamp-dislike';
+        const stamp = currentCard.querySelector(stampClass);
+        if (stamp) stamp.style.opacity = '1';
+
+        const animationClass = direction === 'right' ? 'swipe-right' : 'swipe-left';
+        
+        currentCard.classList.add(animationClass);
+
+        setTimeout(() => {
+            currentIndex++;
+            renderCards();
+        }, 350);
+    }
+
+    function resetToHome() {
+        document.getElementById('screen-swipe').classList.add('hidden');
+        document.getElementById('screen-welcome').classList.remove('hidden');
+        document.getElementById('status-text').innerText = "Ready";
+    }
+</script>
+
+</body>
+</html>
